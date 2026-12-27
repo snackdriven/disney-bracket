@@ -8,6 +8,7 @@ import {
   buildDisplayRds,
   exportBracketText,
 } from '../bracket.js';
+import { parseBracketState, serializeBracketState } from '../bracketSerialization.js';
 import type { BracketState } from '../../types.js';
 
 // Build a valid set of 6 play-in winners — alternates [0]/[1] to match stateAfterPlayin
@@ -43,6 +44,30 @@ describe('buildInitialRounds', () => {
       if (b < 58) expect(r64[i].players[1]).toBe(MAIN[b]);
       else expect(r64[i].players[1]).toBe(winners[b - 58]);
     });
+  });
+});
+
+describe('opening-round slot swap', () => {
+  it('uses the swapped pairings for new brackets', () => {
+    const state = stateAfterPlayin();
+    expect(state.rounds[0][14].players.map(movie => movie.name)).toEqual(['Finding Nemo', 'Treasure Planet']);
+    expect(state.rounds[0][28].players).toEqual([MAIN[11], makePlayinWinners()[5]]);
+    expect(parseBracketState(serializeBracketState(state))).toEqual(state);
+  });
+
+  it('loads a prior layout with picks and rejects any additional slot change', () => {
+    let state = stateAfterPlayin();
+    const round = state.rounds[0];
+    round[14].players[0] = MAIN[11];
+    round[28].players[0] = MAIN[2];
+    for (let i = 0; i <= 28; i++) state = applyPick(state, round[i].players[0]);
+
+    const saved = serializeBracketState(state);
+    expect(parseBracketState(saved)).toEqual(state);
+    const first = saved.rounds[0][30].p;
+    const second = saved.rounds[0][31].p;
+    [first[0], second[0]] = [second[0], first[0]];
+    expect(parseBracketState(saved)).toBeNull();
   });
 });
 
