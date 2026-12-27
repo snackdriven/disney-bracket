@@ -11,6 +11,10 @@ and numbered releases follow [Semantic Versioning](https://semver.org/spec/v2.0.
 
 - Commitizen commit prompts, SemVer release preparation and CI checks for commit titles and curated release notes.
 
+### Changed
+
+- Swap the opening-round slots for WALL·E and Finding Nemo on new brackets.
+
 This log starts with adoption of these conventions. Earlier history has not
 been reconstructed or assigned release numbers.
 

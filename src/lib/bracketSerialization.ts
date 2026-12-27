@@ -4,6 +4,9 @@ import { RND } from './data';
 import type { HistoryEntry, Match, UpsetEntry } from '../types';
 import { desMatch, serMatch, isMovie, isPhase, isHistoryEntry, isUpsetEntry } from './utils';
 
+// Round of 64 saves made before WALL·E and Finding Nemo traded slots.
+const previousRoundOneSlots = new Map([[3, 12], [12, 3]]);
+
 function consistentState(state: BracketState): boolean {
   if (!Number.isInteger(state.playInIndex) || state.playInIndex < 0 || state.playInIndex > 5 || state.playInMatches.length !== 6) return false;
   const history: HistoryEntry[] = [];
@@ -34,7 +37,11 @@ function consistentState(state: BracketState): boolean {
       const actual = matches.flatMap(m => m.players.map(p => p.seed));
       if (round === 2 && state.sweet16Rerolled) {
         if ([...expected].sort((a, b) => a - b).join() !== [...actual].sort((a, b) => a - b).join()) return false;
-      } else if (expected.join() !== actual.join()) return false;
+      } else if (expected.join() !== actual.join()) {
+        const matchesPreviousLayout = round === 0 && expected.every((seed, i) =>
+          actual[i] === (previousRoundOneSlots.get(seed) ?? seed));
+        if (!matchesPreviousLayout) return false;
+      }
       for (let i = 0; i < matches.length; i++) {
         if (!checkMatch(matches[i], round < state.currentRound || i < state.currentMatch || !!state.champion, 'm', round, i)) return false;
       }
